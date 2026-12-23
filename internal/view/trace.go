@@ -343,7 +343,10 @@ func (t *Trace) gotoCmd(*tcell.EventKey) *tcell.EventKey {
 			t.Start()
 		}
 		t.CmdBuff().SetActive(false)
-		t.GetRoot().ExpandAll()
+		// The root is populated asynchronously and may not be set yet.
+		if root := t.GetRoot(); root != nil {
+			root.ExpandAll()
+		}
 		return nil
 	}
 
@@ -497,6 +500,9 @@ func (*Trace) AddBindKeysFn(BindKeysFunc) {}
 
 // SetContextFn sets custom context.
 func (*Trace) SetContextFn(ContextFunc) {}
+
+// GetContextFn returns the current context function.
+func (*Trace) GetContextFn() ContextFunc { return nil }
 
 // Name returns the component name.
 func (*Trace) Name() string { return "Trace" }
